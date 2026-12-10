@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="description" content="GeoReact: Learning and Evaluating Geometry-Conditioned Physical Video Continuation. Explore paired simulations, cross-backbone video predictions, Geometry-Read supervision, and benchmark results.">
+  <title>GeoReact · Geometry-Conditioned Physical Video Continuation</title>
+  <link rel="icon" type="image/png" href="assets/figures/mark.png">
+  <link rel="preload" href="assets/fonts/bricolage.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=20261210d">
+  <script defer src="gallery-data.js?v=20261210d"></script>
+  <script defer src="site.js?v=20261210d"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#top" aria-label="GeoReact home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>GeoReact</span>
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#examples">Comparisons</a>
+        <a href="#overview">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bench">Bench</a>
+        <a href="#train">Train</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" aria-labelledby="project-title">
+      <div class="wrap">
+        <div class="hero-layout">
+          <div class="hero-copy">
+            <h1 id="project-title">Geo<span>React</span></h1>
+            <p class="paper-title">Learning and Evaluating Geometry-Conditioned Physical Video Continuation</p>
+            <p class="hero-description">A basketball rolls toward an opening in a table. If the opening were narrower, would it still fall through? <strong>GeoReact</strong> tests and trains video continuation models to adapt predicted motion when scene geometry changes, and preserve it when it does not.</p>
+            <div class="resource-links">
+              <!-- Fill in the arXiv URL inside href="" once available (e.g. https://arxiv.org/abs/xxxx.xxxxx) -->
+              <a class="button button-primary" id="arxiv-link" href="" target="_blank" rel="noopener noreferrer" aria-disabled="true" title="arXiv link coming soon"><svg class="arxiv-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>arXiv</a>
+            </div>
+          </div>
+
+          <figure class="exposure">
+            <div class="exposure-image">
+              <img id="exposure-photo" src="assets/media/exposure-aperture-wide.webp?v=3" width="896" height="512" fetchpriority="high" alt="Six sampled positions of a basketball rolling across a purple tabletop into a wide opening, falling through, and continuing along the floor underneath.">
+              <span class="plate-label">6 sampled frames</span>
+              <span class="exposure-badge" id="exposure-badge">Falls through</span>
+            </div>
+            <figcaption class="exposure-caption">
+              <div>
+                <strong>Tabletop opening</strong>
+                <small id="exposure-sub">Same incoming motion, different opening width</small>
+              </div>
+              <div class="segment enhanced" role="group" aria-label="Tabletop opening size">
+                <button type="button" data-aperture="wide" aria-pressed="true">Wide</button>
+                <button type="button" data-aperture="narrow" aria-pressed="false">Narrow</button>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <dl class="kpi-strip" aria-label="Summary numbers">
+          <div class="kpi-card">
+            <dt>Response error (<i>R</i><sub>abs</sub>)</dt>
+            <dd><strong>−16.7% to −54.2%</strong><span>Across 4 video backbones</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>Compatibility (PPC)</dt>
+            <dd><strong>+2.1 to +26.3 pp</strong><span>Across 4 video backbones</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>GeoReact-Train</dt>
+            <dd><strong>~6.3K videos</strong><span>~1.5K scene groups</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>GeoReact-Bench</dt>
+            <dd><strong>123 videos · 95 pairs</strong><span>28 groups · 11 mechanisms</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE MODEL COMPARISONS ==================== -->
+    <section class="section wrap" id="examples" aria-labelledby="examples-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Qualitative</p>
+          <h2 id="examples-title">Model comparisons</h2>
+        </div>
+        <p>49-frame videos across four backbones, comparing ground-truth simulation, the baseline, and <strong>+ GeoReact</strong> under two geometric conditions.</p>
+      </div>
+
+      <div class="model-picker enhanced" role="group" aria-label="Choose a video model">
+        <button type="button" data-case="table" aria-pressed="true"><strong>Cosmos-Nano</strong><small>Table support</small></button>
+        <button type="button" data-case="wan-gate" aria-pressed="false"><strong>Wan2.2</strong><small>Opening width</small></button>
+        <button type="button" data-case="hump" aria-pressed="false"><strong>Cosmos-Predict2.5</strong><small>Hump height</small></button>
+        <button type="button" data-case="ltx-gate" aria-pressed="false"><strong>LTX-2.3</strong><small>Opening width</small></button>
+      </div>
+
+      <figure class="viewer" id="comparison">
+        <div class="viewer-heading">
+          <div>
+            <p class="viewer-model-tag" id="case-model">Cosmos-Nano</p>
+            <h3 id="case-title">Table support</h3>
+          </div>
+          <span class="frame-meta" id="prefix-note">Input 0–4 · Continuation 5–48</span>
+        </div>
+
+        <div class="mobile-source enhanced" role="group" aria-label="Choose the video shown on narrow screens">
+          <button type="button" data-column="input" aria-pressed="false">Input</button>
+          <button type="button" data-column="0" aria-pressed="false">GT</button>
+          <button type="button" data-column="1" aria-pressed="false">Baseline</button>
+          <button type="button" data-column="2" aria-pressed="true">+ GeoReact</button>
+        </div>
+
+        <div class="board-shell">
+          <div class="board-header-row">
+            <span class="rail-spacer" aria-hidden="true">Condition</span>
+            <span class="input-header"><i class="swatch input" aria-hidden="true"></i><span id="input-header-label">Input (0–4)</span></span>
+            <span class="arrow-spacer" aria-hidden="true">→</span>
+            <div class="board-labels">
+              <span><i class="swatch sim" aria-hidden="true"></i>Simulation (GT)</span>
+              <span><i class="swatch base" aria-hidden="true"></i><span id="baseline-label">Pretrained</span></span>
+              <span class="is-ours"><i class="swatch adapted" aria-hidden="true"></i>+ GeoReact</span>
+            </div>
+          </div>
+
+          <div class="board-grid" id="board-grid">
+            <div class="row-rail" aria-hidden="true">
+              <div class="rail-cell"><span id="condition-a">Shorter table</span></div>
+              <div class="rail-cell"><span id="condition-b">Extended table</span></div>
+            </div>
+            <div class="input-board" id="input-board">
+              <video id="input-video" width="560" height="640" preload="metadata" poster="assets/media/table-input.webp" playsinline muted loop controls aria-label="Cosmos-Nano input prefix frames 0 to 4. Shorter table and Extended table.">
+                <source src="assets/media/table-input.mp4" type="video/mp4">
+                <source src="assets/media/table-input.webm" type="video/webm">
+                <a href="assets/media/table-input.mp4">Open the input video</a>
+              </video>
+              <div class="input-midline" aria-hidden="true"></div>
+              <span class="mobile-row-tag first" id="mobile-in-a">Shorter table</span>
+              <span class="mobile-row-tag second" id="mobile-in-b">Extended table</span>
+            </div>
+            <div class="arrow-rail" aria-hidden="true">
+              <span>→</span>
+              <span>→</span>
+            </div>
+            <div class="board" id="board" style="--column:2">
+              <video id="comparison-video" width="1680" height="640" preload="metadata" poster="assets/media/table-future.webp" playsinline muted loop controls aria-label="Cosmos-Nano continuation frames 5 to 48. Shorter table and Extended table. Simulation, Pretrained and GeoReact.">
+                <source src="assets/media/table-future.mp4" type="video/mp4">
+                <source src="assets/media/table-future.webm" type="video/webm">
+                <a href="assets/media/table-future.mp4">Open the continuation video</a>
+              </video>
+              <div class="grid-rules" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="mobile-row-tag first" id="mobile-condition-a">Shorter table</span>
+              <span class="mobile-row-tag second" id="mobile-condition-b">Extended table</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-split enhanced" id="comparison-transport">
+          <div class="transport-pane transport-pane-input">
+            <span class="transport-tag">Input</span>
+            <div class="transport-controls">
+              <button type="button" class="transport-btn is-active" id="play-input" aria-label="Play input video"><span class="icon-play" aria-hidden="true"></span>Play</button>
+              <button type="button" class="transport-btn" id="pause-input" aria-label="Pause input video" disabled><span class="icon-pause" aria-hidden="true"></span>Pause</button>
+            </div>
+          </div>
+          <div class="transport-divider" aria-hidden="true"></div>
+          <div class="transport-pane transport-pane-cont">
+            <div class="transport-controls">
+              <button type="button" class="transport-btn is-active" id="play-comparison" aria-label="Play continuation video"><span class="icon-play" aria-hidden="true"></span>Play</button>
+              <button type="button" class="transport-btn" id="pause-comparison" aria-label="Pause continuation video" disabled><span class="icon-pause" aria-hidden="true"></span>Pause</button>
+            </div>
+            <span class="frame-value"><label for="frame-slider">Frame</label> <output id="frame-value" for="frame-slider">18</output><span class="frame-limit"> / 48</span></span>
+            <div class="scrubber-wrap" id="comp-scrubber-wrap" style="--prog-pct: 30.2%">
+              <div class="scrubber-track" aria-hidden="true">
+                <span class="scrubber-fill"></span>
+              </div>
+              <input id="frame-slider" type="range" min="5" max="48" step="1" value="18" aria-label="Continuation frame" aria-valuetext="Continuation frame 18 of 48">
+            </div>
+          </div>
+        </div>
+
+        <p id="video-status" class="video-status" role="status" hidden></p>
+      </figure>
+      <p class="source-note">Left: input prefix. Right: predicted continuation.</p>
+    </section>
+
+    <!-- ==================== FRAMEWORK OVERVIEW ==================== -->
+    <section class="tinted" id="overview" aria-labelledby="overview-title">
+      <div class="section wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2 id="overview-title">GeoReact framework</h2>
+          </div>
+          <p>Video continuation models do not always account for scene geometry given an observed motion prefix. <strong>GeoReact</strong> combines controlled simulation groups (<strong>GeoReact-Train</strong>), paired evaluation (<strong>GeoReact-Bench</strong>), and spatial attention supervision (<strong>Geometry-Read</strong>).</p>
+        </div>
+
+        <figure class="research-figure">
+          <a href="assets/figures/overview.png" aria-label="Open full-resolution GeoReact framework figure"><img loading="lazy" width="2400" height="1202" src="assets/figures/overview.png" alt="Figure 2: GeoReact overview. Upper panel (A) shows GeoReact-Train: Baseline Scene Generation, Geometry Proposals, Geometric Interventions, Data Curation, and Dataset Format. Lower panel (B) shows GeoReact-Bench: Geometry Interventions, Video Continuation, and Reference-Based plus PPC Evaluation."></a>
+          <figcaption>
+            <span><strong>(A) GeoReact-Train:</strong> grouped single-edit simulations with trajectories, masks, and E/G labels. <strong>(B) GeoReact-Bench:</strong> per-video and paired evaluation.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== METHOD ==================== -->
+    <section class="section wrap" id="method" aria-labelledby="method-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Method</p>
+          <h2 id="method-title">Geometry-Read</h2>
+        </div>
+        <p><strong>Geometry-Read</strong> uses cross-condition context differences in GeoReact-Train to locate changed scene geometry, then encourages future object tokens to attend to those regions during LoRA training.</p>
+      </div>
+
+      <figure class="research-figure method-figure">
+        <a href="assets/figures/geometry-read.png" aria-label="Open full-resolution Geometry-Read diagram"><img loading="lazy" width="2400" height="849" src="assets/figures/geometry-read.png" alt="Geometry-Read supervision architecture: frozen DINOv3 identifies geometry-changed context regions and matched background controls; future object center queries at the selected DiT block are encouraged via a margin loss to attend to target geometry alongside future-only flow matching."></a>
+        <figcaption>
+          <span>Context differences define the changed geometry map (<var>M</var><sub>tgt</sub>) and matched background control (<var>M</var><sub>bg</sub>). A margin loss at the supervised DiT block is added to future-only flow matching while pretrained weights stay frozen.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== BENCHMARK RESULTS ==================== -->
+    <section class="tinted" id="results" aria-labelledby="results-title">
+      <div class="section wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evaluation</p>
+            <h2 id="results-title">Results on GeoReact-Bench</h2>
+          </div>
+          <p>Across all four backbones, <strong>GeoReact</strong> lowers trajectory error <i>E</i>, reduces paired response error <i>R</i><sub>abs</sub> by <strong>16.7%–54.2%</strong>, and raises PPC by <strong>2.1–26.3 pp</strong>.</p>
+        </div>
+
+        <div class="results-sheet">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Main benchmark comparison. Scroll horizontally if needed.">
+            <table class="results-table">
+              <caption class="sr-only">Baseline and GeoReact scores on GeoReact-Bench, from Table 2 of the manuscript.</caption>
+              <thead>
+                <tr>
+                  <th rowspan="2" scope="col">Backbone</th>
+                  <th rowspan="2" scope="col" class="proto-col">Prefix</th>
+                  <th colspan="2" scope="colgroup">Trajectory <i>E</i> ↓</th>
+                  <th colspan="3" scope="colgroup">Response error <i>R</i><sub>abs</sub> ↓</th>
+                  <th colspan="3" scope="colgroup">Compatibility PPC ↑</th>
+                </tr>
+                <tr>
+                  <th scope="col">Baseline</th>
+                  <th class="ours" scope="col">+ GeoReact</th>
+                  <th scope="col">Baseline</th>
+                  <th class="ours" scope="col">+ GeoReact</th>
+                  <th scope="col">Change</th>
+                  <th scope="col">Baseline</th>
+                  <th class="ours" scope="col">+ GeoReact</th>
+                  <th scope="col">Gain</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Cosmos-Nano</th>
+                  <td class="proto-cell">0–4</td>
+                  <td>10.322</td>
+                  <td class="ours">6.370</td>
+                  <td>11.893</td>
+                  <td class="ours">5.842</td>
+                  <td><span class="delta-pill">−50.9%</span></td>
+                  <td>63.16%</td>
+                  <td class="ours">80.00%</td>
+                  <td><span class="delta-pill">+16.8 pp</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Wan2.2</th>
+                  <td class="proto-cell">0–4</td>
+                  <td>9.784</td>
+                  <td class="ours">8.289</td>
+                  <td>11.188</td>
+                  <td class="ours">9.319</td>
+                  <td><span class="delta-pill">−16.7%</span></td>
+                  <td>75.79%</td>
+                  <td class="ours">77.89%</td>
+                  <td><span class="delta-pill">+2.1 pp</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Cosmos-Predict2.5</th>
+                  <td class="proto-cell">0–4</td>
+                  <td>9.873</td>
+                  <td class="ours">6.362</td>
+                  <td>8.399</td>
+                  <td class="ours">5.240</td>
+                  <td><span class="delta-pill">−37.6%</span></td>
+                  <td>57.89%</td>
+                  <td class="ours">84.21%</td>
+                  <td><span class="delta-pill">+26.3 pp</span></td>
+                </tr>
+                <tr class="protocol-break">
+                  <th scope="row">LTX-2.3</th>
+                  <td class="proto-cell">0–8</td>
+                  <td>10.057</td>
+                  <td class="ours">4.960</td>
+                  <td>11.847</td>
+                  <td class="ours">5.422</td>
+                  <td><span class="delta-pill">−54.2%</span></td>
+                  <td>73.68%</td>
+                  <td class="ours">87.37%</td>
+                  <td><span class="delta-pill">+13.7 pp</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Lower is better for <i>E</i> and <i>R</i><sub>abs</sub>; higher is better for PPC. Double rule separates 5-frame and 9-frame prefixes.</p>
+        </div>
+
+        <div class="transfer">
+          <h3>Other benchmarks (Cosmos-Nano)</h3>
+          <div class="transfer-items">
+            <article>
+              <div class="transfer-top">
+                <h4>CRONOS <span class="sub-note">(675 cases)</span></h4>
+                <span class="delta-pill">+10.67 pp</span>
+              </div>
+              <p class="score">16.89% <span>→</span> <strong>27.56%</strong></p>
+              <p>Success rate across 675 cases; all 7 metrics improve.</p>
+            </article>
+            <article>
+              <div class="transfer-top">
+                <h4>Physics-IQ Verified <span class="sub-note">(198 real views)</span></h4>
+                <span class="delta-pill">+4.41 pts</span>
+              </div>
+              <p class="score">51.85 <span>→</span> <strong>56.26</strong></p>
+              <p>Verified Score across 198 real views; all sub-metrics improve.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GEOREACT-BENCH ==================== -->
+    <section class="section wrap" id="bench" aria-labelledby="bench-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Benchmark</p>
+          <h2 id="bench-heading">GeoReact-Bench</h2>
+        </div>
+        <p><strong>123 held-out videos in 28 groups</strong> across 11 mechanisms: <strong>57 motion-changing</strong> and <strong>38 motion-preserving</strong> pairs.</p>
+      </div>
+
+      <figure class="research-figure atlas-figure">
+        <div class="atlas-toolbar">
+          <span class="atlas-hint">Click a scene to view its pairs</span>
+          <span class="atlas-hover-readout" id="atlas-readout">01 · Gate passage · Striped ball</span>
+        </div>
+        <div class="atlas-image">
+          <img loading="lazy" width="1992" height="664" src="assets/figures/benchmark-scenes.png" alt="All 28 benchmark groups in published order, with one initial frame per group across 11 physical interaction mechanisms.">
+          <div class="atlas-map enhanced" id="bench-index" role="group" aria-label="Select one of the 28 benchmark groups">
+            <button type="button" data-value="bench-01" aria-pressed="true" tabindex="0" title="01 · Striped ball · Gate passage"><span class="tile-num">01</span><span class="sr-only">Striped ball · Gate passage</span></button>
+            <button type="button" data-value="bench-02" aria-pressed="false" tabindex="-1" title="02 · Wooden block · Gate passage"><span class="tile-num">02</span><span class="sr-only">Wooden block · Gate passage</span></button>
+            <button type="button" data-value="bench-03" aria-pressed="false" tabindex="-1" title="03 · Wooden barrel · Gate passage"><span class="tile-num">03</span><span class="sr-only">Wooden barrel · Gate passage</span></button>
+            <button type="button" data-value="bench-04" aria-pressed="false" tabindex="-1" title="04 · Wooden box · Gate passage"><span class="tile-num">04</span><span class="sr-only">Wooden box · Gate passage</span></button>
+            <button type="button" data-value="bench-05" aria-pressed="false" tabindex="-1" title="05 · Beach ball · Gate passage"><span class="tile-num">05</span><span class="sr-only">Beach ball · Gate passage</span></button>
+            <button type="button" data-value="bench-06" aria-pressed="false" tabindex="-1" title="06 · Blue handball · Barrier deflection"><span class="tile-num">06</span><span class="sr-only">Blue handball · Barrier deflection</span></button>
+            <button type="button" data-value="bench-07" aria-pressed="false" tabindex="-1" title="07 · Metal drum · Barrier deflection"><span class="tile-num">07</span><span class="sr-only">Metal drum · Barrier deflection</span></button>
+            <button type="button" data-value="bench-08" aria-pressed="false" tabindex="-1" title="08 · Book · Barrier deflection"><span class="tile-num">08</span><span class="sr-only">Book · Barrier deflection</span></button>
+            <button type="button" data-value="bench-09" aria-pressed="false" tabindex="-1" title="09 · Blue ball · Pendulum interaction"><span class="tile-num">09</span><span class="sr-only">Blue ball · Pendulum interaction</span></button>
+            <button type="button" data-value="bench-10" aria-pressed="false" tabindex="-1" title="10 · Cylindrical bob · Pendulum interaction"><span class="tile-num">10</span><span class="sr-only">Cylindrical bob · Pendulum interaction</span></button>
+            <button type="button" data-value="bench-11" aria-pressed="false" tabindex="-1" title="11 · Rectangular bob · Pendulum interaction"><span class="tile-num">11</span><span class="sr-only">Rectangular bob · Pendulum interaction</span></button>
+            <button type="button" data-value="bench-12" aria-pressed="false" tabindex="-1" title="12 · Baseball · Tabletop aperture"><span class="tile-num">12</span><span class="sr-only">Baseball · Tabletop aperture</span></button>
+            <button type="button" data-value="bench-13" aria-pressed="false" tabindex="-1" title="13 · Basketball · Tabletop aperture"><span class="tile-num">13</span><span class="sr-only">Basketball · Tabletop aperture</span></button>
+            <button type="button" data-value="bench-14" aria-pressed="false" tabindex="-1" title="14 · Soccer ball · Tabletop aperture"><span class="tile-num">14</span><span class="sr-only">Soccer ball · Tabletop aperture</span></button>
+            <button type="button" data-value="bench-15" aria-pressed="false" tabindex="-1" title="15 · Volleyball · Platform landing"><span class="tile-num">15</span><span class="sr-only">Volleyball · Platform landing</span></button>
+            <button type="button" data-value="bench-16" aria-pressed="false" tabindex="-1" title="16 · Wooden box · Ramp inclination"><span class="tile-num">16</span><span class="sr-only">Wooden box · Ramp inclination</span></button>
+            <button type="button" data-value="bench-17" aria-pressed="false" tabindex="-1" title="17 · Metal drum · Ramp inclination"><span class="tile-num">17</span><span class="sr-only">Metal drum · Ramp inclination</span></button>
+            <button type="button" data-value="bench-18" aria-pressed="false" tabindex="-1" title="18 · Soccer ball · Ramp inclination"><span class="tile-num">18</span><span class="sr-only">Soccer ball · Ramp inclination</span></button>
+            <button type="button" data-value="bench-19" aria-pressed="false" tabindex="-1" title="19 · Wooden block · Ramp length/profile"><span class="tile-num">19</span><span class="sr-only">Wooden block · Ramp length/profile</span></button>
+            <button type="button" data-value="bench-20" aria-pressed="false" tabindex="-1" title="20 · Basketball · Ramp length/profile"><span class="tile-num">20</span><span class="sr-only">Basketball · Ramp length/profile</span></button>
+            <button type="button" data-value="bench-21" aria-pressed="false" tabindex="-1" title="21 · Soccer ball · Ramp length/profile"><span class="tile-num">21</span><span class="sr-only">Soccer ball · Ramp length/profile</span></button>
+            <button type="button" data-value="bench-22" aria-pressed="false" tabindex="-1" title="22 · Tennis ball · Uneven terrain"><span class="tile-num">22</span><span class="sr-only">Tennis ball · Uneven terrain</span></button>
+            <button type="button" data-value="bench-23" aria-pressed="false" tabindex="-1" title="23 · Orange barrel · Uneven terrain"><span class="tile-num">23</span><span class="sr-only">Orange barrel · Uneven terrain</span></button>
+            <button type="button" data-value="bench-24" aria-pressed="false" tabindex="-1" title="24 · Blue die · Uneven terrain"><span class="tile-num">24</span><span class="sr-only">Blue die · Uneven terrain</span></button>
+            <button type="button" data-value="bench-25" aria-pressed="false" tabindex="-1" title="25 · Pool balls · Multibody collision"><span class="tile-num">25</span><span class="sr-only">Pool balls · Multibody collision</span></button>
+            <button type="button" data-value="bench-26" aria-pressed="false" tabindex="-1" title="26 · Golf ball and cube · Edge drop"><span class="tile-num">26</span><span class="sr-only">Golf ball and cube · Edge drop</span></button>
+            <button type="button" data-value="bench-27" aria-pressed="false" tabindex="-1" title="27 · Basketball · Edge drop"><span class="tile-num">27</span><span class="sr-only">Basketball · Edge drop</span></button>
+            <button type="button" data-value="bench-28" aria-pressed="false" tabindex="-1" title="28 · Soda can · Gap crossing"><span class="tile-num">28</span><span class="sr-only">Soda can · Gap crossing</span></button>
+          </div>
+        </div>
+      </figure>
+
+      <div class="dataset-panel bench-gallery" id="bench-panel">
+        <div class="gallery-heading">
+          <div>
+            <p class="media-origin" id="bench-mechanism">Scene 01 · Gate passage</p>
+            <h3 id="bench-title">Striped ball</h3>
+          </div>
+          <div class="gallery-selectors">
+            <div class="select-field enhanced">
+              <label for="bench-select">Scene</label>
+              <span class="select-wrap"><select id="bench-select"><optgroup label="Gate passage"><option value="bench-01" selected>01 · Striped ball</option><option value="bench-02">02 · Wooden block</option><option value="bench-03">03 · Wooden barrel</option><option value="bench-04">04 · Wooden box</option><option value="bench-05">05 · Beach ball</option></optgroup><optgroup label="Barrier deflection"><option value="bench-06">06 · Blue handball</option><option value="bench-07">07 · Metal drum</option><option value="bench-08">08 · Book</option></optgroup><optgroup label="Pendulum interaction"><option value="bench-09">09 · Blue ball</option><option value="bench-10">10 · Cylindrical bob</option><option value="bench-11">11 · Rectangular bob</option></optgroup><optgroup label="Tabletop aperture"><option value="bench-12">12 · Baseball</option><option value="bench-13">13 · Basketball</option><option value="bench-14">14 · Soccer ball</option></optgroup><optgroup label="Platform landing"><option value="bench-15">15 · Volleyball</option></optgroup><optgroup label="Ramp inclination"><option value="bench-16">16 · Wooden box</option><option value="bench-17">17 · Metal drum</option><option value="bench-18">18 · Soccer ball</option></optgroup><optgroup label="Ramp length/profile"><option value="bench-19">19 · Wooden block</option><option value="bench-20">20 · Basketball</option><option value="bench-21">21 · Soccer ball</option></optgroup><optgroup label="Uneven terrain"><option value="bench-22">22 · Tennis ball</option><option value="bench-23">23 · Orange barrel</option><option value="bench-24">24 · Blue die</option></optgroup><optgroup label="Multibody collision"><option value="bench-25">25 · Pool balls</option></optgroup><optgroup label="Edge drop"><option value="bench-26">26 · Golf ball and cube</option><option value="bench-27">27 · Basketball</option></optgroup><optgroup label="Gap crossing"><option value="bench-28">28 · Soda can</option></optgroup></select></span>
+            </div>
+            <div class="select-field enhanced">
+              <label for="bench-variant">Pair</label>
+              <span class="select-wrap"><select id="bench-variant"><optgroup label="Motion-changing"><option value="bench-variants/01-01" selected>Variant 1 · Gate width 0.25 m</option></optgroup><optgroup label="Motion-preserving"><option value="bench-variants/01-02">Variant 2 · Gate width 1.1 m</option><option value="bench-variants/01-03">Variant 3 · Left gatepost removed</option><option value="bench-variants/01-04">Variant 4 · Right gatepost removed</option></optgroup></select></span>
+            </div>
+            <div class="scene-nav enhanced" role="group" aria-label="Step between benchmark scenes">
+              <button type="button" id="bench-prev-scene" aria-label="Previous scene" title="Previous scene">‹</button>
+              <button type="button" id="bench-next-scene" aria-label="Next scene" title="Next scene">›</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="bench-description" id="bench-caption">A striped ball moves across a tabletop near a vertical barrier.</p>
+
+        <div class="pair-players">
+          <figure>
+            <figcaption><small>Reference</small><strong id="bench-ref-label">Gate width 0.8 m</strong></figcaption>
+            <video id="bench-reference" controls playsinline muted preload="none" width="672" height="384" poster="assets/media/bench-01.webp" aria-label="Reference simulation, gate width 0.8 m."><source src="assets/media/bench-01.mp4" type="video/mp4"><source src="assets/media/bench-01.webm" type="video/webm"><a href="assets/media/bench-01.mp4">Open the reference simulation</a></video>
+          </figure>
+          <figure>
+            <figcaption><small>Variant</small><strong id="bench-var-label">Gate width 0.25 m</strong></figcaption>
+            <video id="bench-variant-video" controls playsinline muted preload="none" width="672" height="384" poster="assets/media/bench-variants/01-01.webp" aria-label="Variant simulation, gate width 0.25 m."><source src="assets/media/bench-variants/01-01.mp4" type="video/mp4"><source src="assets/media/bench-variants/01-01.webm" type="video/webm"><a href="assets/media/bench-variants/01-01.mp4">Open the geometric variant</a></video>
+          </figure>
+        </div>
+
+        <div class="transport enhanced">
+          <div class="transport-controls">
+            <button type="button" class="transport-btn is-active" id="bench-play" aria-label="Play benchmark pair"><span class="icon-play" aria-hidden="true"></span>Play</button>
+            <button type="button" class="transport-btn" id="bench-pause" aria-label="Pause benchmark pair" disabled><span class="icon-pause" aria-hidden="true"></span>Pause</button>
+          </div>
+          <span class="frame-value"><label for="bench-frame">Frame</label> <output id="bench-frame-value" for="bench-frame">00</output><span class="frame-limit"> / 48</span></span>
+          <div class="scrubber-wrap" style="--prefix-pct: 10.4%">
+            <div class="scrubber-track" aria-hidden="true"><span class="scrubber-prefix"></span><span class="scrubber-divider"></span></div>
+            <input id="bench-frame" aria-label="Frame in both benchmark videos" type="range" min="0" max="48" step="1" value="0">
+          </div>
+        </div>
+
+        <p id="bench-error" class="video-status" role="status" hidden></p>
+        <p class="relation-note">
+          <span class="relation-pill is-changing" id="bench-relation">Motion-changing</span>
+          <span id="bench-interpretation">Motion changes under this edit.</span>
+        </p>
+      </div>
+
+      <noscript><p class="source-note">Enable JavaScript to view the benchmark pairs.</p></noscript>
+    </section>
+
+    <!-- ==================== GEOREACT-TRAIN ==================== -->
+    <section class="tinted" id="train" aria-labelledby="train-heading">
+      <div class="section wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Training Data</p>
+            <h2 id="train-heading">GeoReact-Train</h2>
+          </div>
+          <p><strong>~6.3K videos in ~1.5K groups</strong> across 16 mechanisms (570 triplets across 9 mechanisms used for fine-tuning). 45 sample groups below.</p>
+        </div>
+
+        <div class="gallery-heading">
+          <h3>16 mechanisms</h3>
+          <div class="select-field enhanced" id="train-mech-field">
+            <label for="train-mechanism">Mechanism</label>
+            <span class="select-wrap"><select id="train-mechanism"><option value="gate-passage" selected>Gate passage</option><option value="tabletop-aperture">Tabletop aperture</option><option value="edge-drop">Edge drop</option><option value="barrier-deflection">Barrier deflection</option><option value="pendulum-interaction">Pendulum interaction</option><option value="platform-landing">Platform landing</option><option value="ramp-inclination">Ramp inclination</option><option value="ramp-length-profile">Ramp length/profile</option><option value="uneven-terrain">Uneven terrain</option><option value="gap-crossing">Gap crossing</option><option value="containment">Containment</option><option value="multibody-collision">Multibody collision</option><option value="domino-cascade">Domino cascade</option><option value="stack-stability">Stack stability</option><option value="loaded-lever">Loaded lever</option><option value="ring-retention">Ring retention</option></select></span>
+          </div>
+        </div>
+
+        <div class="mechanism-pills enhanced" id="train-index" role="group" aria-label="Training mechanisms">
+          <button type="button" data-value="gate-passage" aria-pressed="true" tabindex="0">Gate passage</button>
+          <button type="button" data-value="tabletop-aperture" aria-pressed="false" tabindex="-1">Tabletop aperture</button>
+          <button type="button" data-value="edge-drop" aria-pressed="false" tabindex="-1">Edge drop</button>
+          <button type="button" data-value="barrier-deflection" aria-pressed="false" tabindex="-1">Barrier deflection</button>
+          <button type="button" data-value="pendulum-interaction" aria-pressed="false" tabindex="-1">Pendulum interaction</button>
+          <button type="button" data-value="platform-landing" aria-pressed="false" tabindex="-1">Platform landing</button>
+          <button type="button" data-value="ramp-inclination" aria-pressed="false" tabindex="-1">Ramp inclination</button>
+          <button type="button" data-value="ramp-length-profile" aria-pressed="false" tabindex="-1">Ramp length/profile</button>
+          <button type="button" data-value="uneven-terrain" aria-pressed="false" tabindex="-1">Uneven terrain</button>
+          <button type="button" data-value="gap-crossing" aria-pressed="false" tabindex="-1">Gap crossing</button>
+          <button type="button" data-value="containment" aria-pressed="false" tabindex="-1">Containment</button>
+          <button type="button" data-value="multibody-collision" aria-pressed="false" tabindex="-1">Multibody collision</button>
+          <button type="button" data-value="domino-cascade" aria-pressed="false" tabindex="-1">Domino cascade</button>
+          <button type="button" data-value="stack-stability" aria-pressed="false" tabindex="-1">Stack stability</button>
+          <button type="button" data-value="loaded-lever" aria-pressed="false" tabindex="-1">Loaded lever</button>
+          <button type="button" data-value="ring-retention" aria-pressed="false" tabindex="-1">Ring retention</button>
+        </div>
+
+        <figure class="dataset-panel train-gallery" id="train-panel">
+          <div class="gallery-heading">
+            <div>
+              <p class="media-origin" id="train-origin">Fine-tuning subset</p>
+              <h3 id="train-title">Three passage widths</h3>
+            </div>
+            <div class="select-field enhanced">
+              <label for="train-example">Example</label>
+              <span class="select-wrap"><select id="train-example"><optgroup label="Fine-tuning subset"><option value="triplet-channel" selected>Three passage widths</option><option value="train-gate-passage">A rubber band ball at the gate</option></optgroup><optgroup label="Full collection"><option value="pipe-gate-passage-01">Narrowing a gate from the left</option><option value="pipe-gate-passage-02">Narrowing a gate from the right</option></optgroup></select></span>
+            </div>
+          </div>
+
+          <div class="pair-labels is-triplet" id="train-labels">
+            <div><small id="train-p0-pos">Left · Configuration A</small><strong id="train-p0-val">Passage width: 0.218 m</strong></div>
+            <div><small id="train-p1-pos">Center · Configuration B</small><strong id="train-p1-val">Passage width: 0.531 m</strong></div>
+            <div id="train-p2-wrap"><small id="train-p2-pos">Right · Configuration C</small><strong id="train-p2-val">Passage width: 0.852 m</strong></div>
+          </div>
+
+          <video id="train-video" controls playsinline muted loop preload="metadata" poster="assets/media/train-channel-wide.webp" width="1680" height="366" aria-describedby="train-caption" aria-label="Three passage widths">
+            <source src="assets/media/train-channel-wide.mp4" type="video/mp4">
+            <source src="assets/media/train-channel-wide.webm" type="video/webm">
+            <a href="assets/media/train-channel-wide.mp4">Open the training example</a>
+          </video>
+
+          <div class="transport enhanced">
+            <div class="transport-controls">
+              <button type="button" class="transport-btn is-active" id="train-play" aria-label="Play training example"><span class="icon-play" aria-hidden="true"></span>Play</button>
+              <button type="button" class="transport-btn" id="train-pause" aria-label="Pause training example" disabled><span class="icon-pause" aria-hidden="true"></span>Pause</button>
+            </div>
+            <span class="frame-value"><label for="train-frame">Frame</label> <output id="train-frame-value" for="train-frame">00</output><span class="frame-limit"> / 48</span></span>
+            <div class="scrubber-wrap" style="--prefix-pct: 10.4%">
+              <div class="scrubber-track" aria-hidden="true"><span class="scrubber-prefix"></span><span class="scrubber-divider"></span></div>
+              <input id="train-frame" aria-label="Frame in training example" type="range" min="0" max="48" step="1" value="0">
+            </div>
+          </div>
+
+          <figcaption id="train-caption">The three simulated configurations have passage widths of 0.218 m, 0.531 m and 0.852 m.</figcaption>
+        </figure>
+
+        <noscript><p class="source-note">Enable JavaScript to browse the training groups.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>GeoReact</span></a>
+      <div class="footer-links">
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

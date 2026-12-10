@@ -1,0 +1,5 @@
+docs_backup_*/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
