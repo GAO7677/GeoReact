@@ -26,6 +26,7 @@ const geoReactGallery = {
         },
         {
           "id": "pipe-gate-passage-02",
+          "featured": true,
           "title": "Narrowing a gate from the right",
           "caption": "A ball approaches the gate as the right post moves inward.",
           "stem": "training/gate-passage-02",
@@ -38,7 +39,7 @@ const geoReactGallery = {
             },
             {
               "role": "Variant",
-              "value": "0.3 m"
+              "value": "0.30 m"
             }
           ],
           "property": "Right post position (x)"

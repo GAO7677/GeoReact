@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/figures/mark.png">
   <link rel="preload" href="assets/fonts/bricolage.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261210d">
-  <script defer src="gallery-data.js?v=20261210d"></script>
-  <script defer src="site.js?v=20261210d"></script>
+  <link rel="stylesheet" href="style.css?v=20261214">
+  <script defer src="gallery-data.js?v=20261214"></script>
+  <script defer src="site.js?v=20261214"></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -493,25 +493,25 @@
         <figure class="dataset-panel train-gallery" id="train-panel">
           <div class="gallery-heading">
             <div>
-              <p class="media-origin" id="train-origin">Fine-tuning subset</p>
-              <h3 id="train-title">Three passage widths</h3>
+              <p class="media-origin" id="train-origin">Full collection</p>
+              <h3 id="train-title">Narrowing a gate from the right</h3>
             </div>
             <div class="select-field enhanced">
               <label for="train-example">Example</label>
-              <span class="select-wrap"><select id="train-example"><optgroup label="Fine-tuning subset"><option value="triplet-channel" selected>Three passage widths</option><option value="train-gate-passage">A rubber band ball at the gate</option></optgroup><optgroup label="Full collection"><option value="pipe-gate-passage-01">Narrowing a gate from the left</option><option value="pipe-gate-passage-02">Narrowing a gate from the right</option></optgroup></select></span>
+              <span class="select-wrap"><select id="train-example"><optgroup label="Full collection"><option value="pipe-gate-passage-02" selected>Narrowing a gate from the right</option><option value="pipe-gate-passage-01">Narrowing a gate from the left</option></optgroup><optgroup label="Fine-tuning subset"><option value="triplet-channel">Three passage widths</option><option value="train-gate-passage">A rubber band ball at the gate</option></optgroup></select></span>
             </div>
           </div>
 
-          <div class="pair-labels is-triplet" id="train-labels">
-            <div><small id="train-p0-pos">Left · Configuration A</small><strong id="train-p0-val">Passage width: 0.218 m</strong></div>
-            <div><small id="train-p1-pos">Center · Configuration B</small><strong id="train-p1-val">Passage width: 0.531 m</strong></div>
-            <div id="train-p2-wrap"><small id="train-p2-pos">Right · Configuration C</small><strong id="train-p2-val">Passage width: 0.852 m</strong></div>
+          <div class="pair-labels" id="train-labels">
+            <div><small id="train-p0-pos">Left · Baseline</small><strong id="train-p0-val">Right post position (x): 0.63 m</strong></div>
+            <div><small id="train-p1-pos">Right · Variant</small><strong id="train-p1-val">Right post position (x): 0.30 m</strong></div>
+            <div id="train-p2-wrap" hidden><small id="train-p2-pos"></small><strong id="train-p2-val"></strong></div>
           </div>
 
-          <video id="train-video" controls playsinline muted loop preload="metadata" poster="assets/media/train-channel-wide.webp" width="1680" height="366" aria-describedby="train-caption" aria-label="Three passage widths">
-            <source src="assets/media/train-channel-wide.mp4" type="video/mp4">
-            <source src="assets/media/train-channel-wide.webm" type="video/webm">
-            <a href="assets/media/train-channel-wide.mp4">Open the training example</a>
+          <video id="train-video" controls playsinline muted loop preload="metadata" poster="assets/media/training/gate-passage-02.webp" width="896" height="256" aria-describedby="train-caption" aria-label="Narrowing a gate from the right">
+            <source src="assets/media/training/gate-passage-02.mp4" type="video/mp4">
+            <source src="assets/media/training/gate-passage-02.webm" type="video/webm">
+            <a href="assets/media/training/gate-passage-02.mp4">Open the training example</a>
           </video>
 
           <div class="transport enhanced">
@@ -526,7 +526,7 @@
             </div>
           </div>
 
-          <figcaption id="train-caption">The three simulated configurations have passage widths of 0.218 m, 0.531 m and 0.852 m.</figcaption>
+          <figcaption id="train-caption">A ball approaches the gate as the right post moves inward.</figcaption>
         </figure>
 
         <noscript><p class="source-note">Enable JavaScript to browse the training groups.</p></noscript>

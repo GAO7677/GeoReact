@@ -491,9 +491,9 @@ function showTrainingExample() {
 
 function showMechanism() {
   mechanism = training.find((item) => item.id === trainMechanism.value);
-  // Showcase fine-tuning triplets first, then fine-tuning pairs, then full collection pairs
+  // Showcase featured samples first, then fine-tuning triplets/pairs, then full collection pairs
   const ordered = [...mechanism.samples].sort((a, b) => {
-    const score = (s) => (s.sourceKind === "finetune" ? 2 : 0) + (s.panels.length === 3 ? 1 : 0);
+    const score = (s) => (s.featured ? 4 : 0) + (s.sourceKind === "finetune" ? 2 : 0) + (s.panels.length === 3 ? 1 : 0);
     return score(b) - score(a);
   });
   groupOptions(trainExample, ordered, (item) => sourceNames[item.sourceKind], (item) => item.id, (item) => item.title);
